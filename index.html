@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الفتى العراقي | Boy Iraqi — Liquid Glass Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #090d16;
+      --bg-2: #121b33;
+      --accent-1: #38bdf8;
+      --accent-2: #ec4899;
+      --accent-3: #f59e0b;
+      --glass: rgba(255, 255, 255, 0.09);
+      --glass-strong: rgba(255, 255, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --radius: 24px;
+    }
+    body.theme-light {
+      --bg-1: #eef2ff;
+      --bg-2: #fdf2f8;
+      --glass: rgba(255, 255, 255, 0.58);
+      --glass-strong: rgba(255, 255, 255, 0.8);
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --muted: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', 'Space Grotesk', sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 15% 15%, rgba(56,189,248,0.28), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(236,72,153,0.25), transparent 45%),
+                  linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .liquid-box {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 18px 45px rgba(0,0,0,0.22);
+    }
+    header {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      margin: 12px auto;
+      width: min(1200px, 94%);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; display: flex; gap: 8px; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input, textarea {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 700; transition: transform .18s ease, background .18s ease; }
+    button:hover { transform: translateY(-2px); }
+    main { width: min(1200px, 94%); margin: 22px auto 60px; display: grid; gap: 24px; }
+    .hero { padding: 28px; display: grid; gap: 14px; }
+    .hero h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.7rem); line-height: 1.25; }
+    .hero p { margin: 0; color: var(--muted); line-height: 1.8; }
+    .toolbar { padding: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .card { overflow: hidden; display: flex; flex-direction: column; position: relative; transition: transform .25s ease; }
+    .card.dragging { opacity: 0.85; z-index: 40; cursor: grabbing; }
+    .card img { width: 100%; height: 210px; object-fit: cover; display: block; animation: floatImg 7s ease-in-out infinite; }
+    @keyframes floatImg {
+      0%, 100% { transform: scale(1.02) translateY(0px); }
+      50% { transform: scale(1.06) translateY(-5px); }
+    }
+    .card-body { padding: 16px; display: grid; gap: 10px; }
+    .badge { display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; background: rgba(56,189,248,0.2); border: 1px solid var(--border); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lab, .about, .lessons { padding: 24px; display: grid; gap: 14px; }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.75); backdrop-filter: blur(10px);
+      display: none; place-items: center; padding: 16px; z-index: 100;
+    }
+    .modal.open { display: grid; }
+    .modal-box { width: min(760px, 96%); max-height: 90vh; overflow: auto; padding: 24px; display: grid; gap: 14px; }
+    pre {
+      margin: 0; padding: 14px; border-radius: 14px; background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border); white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <header class="liquid-box">
+    <div class="brand">✦ الفتى العراقي | Boy Iraqi</div>
+    <div class="controls">
+      <button id="soundToggle" type="button">🔊 الصوت: مفعّل</button>
+      <button id="themeToggle" type="button">🌗 تبديل الزجاج</button>
+      <a href="#lab"><button type="button">مختبر البرومبت</button></a>
+      <a href="#about"><button type="button">من أنا</button></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero liquid-box">
+      <span class="badge">Liquid Glass Studio • AI & Visuals</span>
+      <h1>مساحة إبداعية للبرومبتات والتصاميم والزجاج السائل</h1>
+      <p>تصفح الأعمال، انسخ البرومبتات والإعدادات التقنية، افتح صفحة كل تصميم، أو جرّب مولّد البرومبت الحر مع إرفاق صورة مرجعية.</p>
+    </section>
+
+    <section class="toolbar liquid-box">
+      <input id="searchInput" type="search" placeholder="ابحث في العناوين أو البرومبتات..." style="flex:1; min-width:200px;" />
+      <select id="categorySelect">
+        <option value="all">كل التصنيفات</option>
+      </select>
+      <button id="dragModeBtn" type="button">✋ تحريك البطاقات: معطّل</button>
+    </section>
+
+    <section id="gallery" class="grid"></section>
+
+    <section id="lab" class="lab liquid-box">
+      <h2>مختبر البرومبتات الحر + صورة مرجعية</h2>
+      <div class="lab-grid">
+        <textarea id="freePromptInput" rows="4" placeholder="اكتب أي فكرة بحرية تامة بدون قيود..."></textarea>
+        <div style="display:grid; gap:10px;">
+          <input id="refImageInput" type="file" accept="image/*" />
+          <img id="refPreview" alt="معاينة الصورة المرجعية" style="display:none; max-height:140px; border-radius:14px; object-fit:cover;" />
+          <button id="buildPromptBtn" type="button">توليد برومبت احترافي</button>
+        </div>
+      </div>
+      <pre id="labOutput">ستظهر هنا صياغة البرومبت الجاهزة للنسخ...</pre>
+      <button id="copyLabBtn" type="button" style="width:fit-content;">نسخ النتيجة</button>
+    </section>
+
+    <section id="lessons" class="lessons liquid-box">
+      <h2>دروس سريعة وواضحة</h2>
+      <p><strong>1. فصل الوصف عن الإعدادات:</strong> اكتب المشهد البصري أولاً، ثم الإضاءة والخامات، ثم نسبة الأبعاد والنسخة.</p>
+      <p><strong>2. البرومبت السلبي:</strong> استخدمه لاستبعاد التشويه، العلامات المائية، أو الأيدي غير المتناسقة.</p>
+      <p><strong>3. المرجع البصري:</strong> إرفاق صورة قريبة من أسلوبك يقلل العشوائية ويثبّت هوية الزجاج والإضاءة.</p>
+    </section>
+
+    <section id="about" class="about liquid-box">
+      <h2>من هو الفتى العراقي؟</h2>
+      <p>الفتى العراقي | Boy Iraqi — مساحة إبداعية تجمع بين التصميم الجرافيكي والذكاء الاصطناعي وهندسة البرومبتات. هنا أنشر تصاميمي وتجاربي البصرية والبرومبتات التي أختبرها وأطوّرها، من الهويات البصرية والخط العربي والملصقات الإعلانية إلى المشاهد السينمائية والأفكار التجريبية، بروح شبابية تمزج العربية والإنجليزية وتضع النتيجة أمام الجميع للمشاهدة والإلهام والاستفادة.</p>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box liquid-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h3 id="modalTitle" style="margin:0;"></h3>
+        <button id="closeModalBtn" type="button">إغلاق ✕</button>
+      </div>
+      <img id="modalImg" alt="" style="width:100%; max-height:340px; object-fit:cover; border-radius:16px;" />
+      <p id="modalMeta" style="margin:0; color:var(--muted);"></p>
+      <strong>Prompt</strong>
+      <pre id="modalPrompt"></pre>
+      <strong>Negative Prompt</strong>
+      <pre id="modalNegative"></pre>
+      <button id="copyModalBtn" type="button" style="width:fit-content;">نسخ البرومبت</button>
+    </div>
+  </div>
+
+  <script>
+    let soundEnabled = true;
+    let dragEnabled = false;
+    let items = [];
+    let refImageName = '';
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq = 520, duration = 0.06) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.value = 0.04;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مكتوم';
+      playTone(680, 0.08);
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('theme-light');
+      playTone(440, 0.08);
+    });
+
+    document.getElementById('dragModeBtn').addEventListener('click', (e) => {
+      dragEnabled = !dragEnabled;
+      e.target.textContent = dragEnabled ? '✋ تحريك البطاقات: مفعّل' : '✋ تحريك البطاقات: معطّل';
+      playTone(590, 0.08);
+    });
+
+    async function loadData() {
+      try {
+        const res = await fetch('./data.json?v=' + Date.now());
+        items = await res.json();
+      } catch {
+        items = [];
+      }
+      populateCategories();
+      renderGallery();
+    }
+
+    function populateCategories() {
+      const select = document.getElementById('categorySelect');
+      const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
+      select.innerHTML = '<option value="all">كل التصنيفات</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderGallery() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categorySelect').value;
+      const gallery = document.getElementById('gallery');
+
+      const filtered = items.filter(item => {
+        const matchCat = cat === 'all' || item.category === cat;
+        const text = `${item.title || ''} ${item.category || ''} ${item.prompt || ''}`.toLowerCase();
+        return matchCat && (!q || text.includes(q));
+      });
+
+      if (!filtered.length) {
+        gallery.innerHTML = '<div class="liquid-box" style="padding:20px;">لا توجد عناصر مطابقة حالياً. أضف تصاميمك في data.json.</div>';
+        return;
+      }
+
+      gallery.innerHTML = filtered.map((item, idx) => `
+        <article class="card liquid-box" data-index="${idx}">
+          <img src="${escapeHtml(item.image || '')}" alt="${escapeHtml(item.title || '')}" loading="lazy" />
+          <div class="card-body">
+            <span class="badge">${escapeHtml(item.category || 'عام')}</span>
+            <h3 style="margin:0;">${escapeHtml(item.title || 'بدون عنوان')}</h3>
+            <div class="card-actions">
+              <button type="button" onclick="openDetail(${item.id ?? idx})">فتح الصفحة</button>
+              <button type="button" onclick="copyText(${JSON.stringify(item.prompt || '')})">نسخ البرومبت</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      attachDrag();
+    }
+
+    function attachDrag() {
+      document.querySelectorAll('.card').forEach(card => {
+        let startX = 0, startY = 0, curX = 0, curY = 0, active = false;
+        card.addEventListener('pointerdown', (e) => {
+          if (!dragEnabled || e.target.tagName === 'BUTTON') return;
+          active = true;
+          card.classList.add('dragging');
+          startX = e.clientX - curX;
+          startY = e.clientY - curY;
+          card.setPointerCapture(e.pointerId);
+          playTone(400, 0.05);
+        });
+        card.addEventListener('pointermove', (e) => {
+          if (!active) return;
+          curX = e.clientX - startX;
+          curY = e.clientY - startY;
+          card.style.transform = `translate(${curX}px, ${curY}px)`;
+        });
+        card.addEventListener('pointerup', () => {
+          if (!active) return;
+          active = false;
+          card.classList.remove('dragging');
+          playTone(620, 0.05);
+        });
+      });
+    }
+
+    window.openDetail = function(id) {
+      const item = items.find(i => (i.id ?? -1) === id) || items[0];
+      if (!item) return;
+      playTone(740, 0.08);
+      document.getElementById('modalTitle').textContent = item.title || '';
+      document.getElementById('modalImg').src = item.image || '';
+      document.getElementById('modalMeta').textContent = `التصنيف: ${item.category || '-'} | الإعدادات: ${item.settings || '-'} | التاريخ: ${item.date || '-'}`;
+      document.getElementById('modalPrompt').textContent = item.prompt || '';
+      document.getElementById('modalNegative').textContent = item.negative || 'none';
+      document.getElementById('detailModal').classList.add('open');
+    };
+
+    window.copyText = async function(text) {
+      playTone(880, 0.07);
+      try { await navigator.clipboard.writeText(text); } catch {}
+    };
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      playTone(360, 0.06);
+      document.getElementById('detailModal').classList.remove('open');
+    });
+    document.getElementById('copyModalBtn').addEventListener('click', () => {
+      copyText(document.getElementById('modalPrompt').textContent);
+    });
+
+    document.getElementById('refImageInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      refImageName = file.name;
+      const preview = document.getElementById('refPreview');
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+      playTone(550, 0.06);
+    });
+
+    document.getElementById('buildPromptBtn').addEventListener('click', () => {
+      const userIdea = document.getElementById('freePromptInput').value.trim();
+      const refNote = refImageName ? `Reference image style matching (${refImageName}), preserve composition & lighting cues.` : 'Original composition.';
+      const result = [
+        userIdea || 'Editorial liquid glass composition',
+        refNote,
+        'Translucent refractive glass layers, subtle chromatic edge dispersion, crisp studio lighting, 8k detail, clean typography.'
+      ].join(' | ');
+      document.getElementById('labOutput').textContent = result;
+      playTone(790, 0.08);
+    });
+
+    document.getElementById('copyLabBtn').addEventListener('click', () => {
+      copyText(document.getElementById('labOutput').textContent);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderGallery);
+    document.getElementById('categorySelect').addEventListener('change', renderGallery);
+
+    loadData();
+  </script>
+</body>
+</html>
